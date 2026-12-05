@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CMCYF Union Membership – UCCP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+
+    :root {
+      --bg: #eef2f8;
+      --surface: #ffffff;
+      --text: #101c33;
+      --muted: #56657f;
+      --line: #d6deec;
+      --accent: #14756f;
+      --indigo: #5b5fd6;
+      --gold: #e8a91f;
+      --gold-text: #2a1d00;
+
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131d33;
+      --text: #e7edf8;
+      --muted: #9aa9c4;
+      --line: #25324f;
+      --accent: #4fd1c5;
+      --gold: #f2c14e;
+
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 8% -8%, rgba(20,117,111,.16), transparent 70%),
+        radial-gradient(700px 420px at 100% 0, rgba(232,169,31,.16), transparent 70%),
+        radial-gradient(600px 500px at 50% 110%, rgba(91,95,214,.10), transparent 70%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 56px; }
+    section[hidden] { display: none; }
+    [hidden] { display: none !important; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .panel, .chapter-card, .table-wrap, .tile, .btn, .tab, .logo, .theme-btn,
+    .ring, .legend-row, .year-col i, .bar i, .bar-row, tbody tr, .avatar {
+      transition: transform .25s ease, box-shadow .25s ease, background .2s ease,
+                  filter .2s ease, opacity .2s ease, color .2s ease;
+    }
+
+    .top {
+      color: #fff;
+      background: linear-gradient(120deg, #0b2a4a 0%, #0f4f66 45%, #14756f 100%);
+      border-bottom: 5px solid #f2c14e;
+      box-shadow: 0 8px 24px rgba(11,42,74,.25);
+    }
+    :root[data-theme="dark"] .top {
+      background: linear-gradient(120deg, #050d18 0%, #0a2a3a 50%, #0b3a36 100%);
+    }
+    .top-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0 12px; }
+    .brand h1 { margin: 0; font-size: clamp(1.25rem, 3.6vw, 2rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+    .brand p { margin: 4px 0 0; opacity: .8; font-size: .95rem; }
+
+    .logo {
+      flex: none; width: clamp(54px, 15vw, 84px); height: auto; aspect-ratio: 1;
+      padding: 3px; object-fit: contain; background: #fff; border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    }
+    .brand > div { flex: 1 1 200px; min-width: 0; }
+    .logo:hover { transform: rotate(-4deg) scale(1.06); }
+
+    .theme-btn {
+      margin-left: auto; display: grid; place-items: center;
+      width: 42px; height: 42px; padding: 0; cursor: pointer;
+      color: inherit; background: none;
+      border: 2px solid currentColor; border-radius: 50%;
+    }
+    .theme-btn svg { width: 20px; height: 20px; }
+    .theme-btn:hover { background: #fff; color: #0b2a4a; }
+
+    .tabs { display: flex; justify-content: center; justify-content: safe center; gap: 2px; overflow-x: auto; }
+    .tab {
+      padding: 12px 18px; white-space: nowrap; cursor: pointer;
+      font: inherit; font-weight: 600; color: inherit; opacity: .7;
+      background: none; border: 0; border-bottom: 4px solid transparent;
+      border-radius: 12px 12px 0 0;
+    }
+    .tab:hover { opacity: 1; background: rgba(255,255,255,.14); }
+    .tab[aria-selected="true"] { opacity: 1; border-bottom-color: #f2c14e; }
+
+    .btn {
+      padding: 9px 16px; cursor: pointer;
+      font: inherit; font-weight: 800; color: var(--gold-text);
+      background: var(--gold); border: 0; border-radius: 99px;
+      box-shadow: 0 3px 10px rgba(232,169,31,.35);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 8px 18px rgba(232,169,31,.45); }
+    .btn:disabled { opacity: .4; cursor: default; }
+
+    .btn.outline { font-weight: 600; color: var(--text); background: none; border: 1px solid var(--line); box-shadow: none; }
+    .btn.outline:hover:not(:disabled) { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 8px 18px rgba(20,117,111,.35); }
+
+    input, select {
+      width: 100%; min-width: 0; padding: 9px 12px;
+      font: inherit; color: var(--text);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    }
+    input:hover, select:hover { border-color: var(--accent); }
+    input[readonly] { background: var(--bg); }
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px; margin-bottom: 18px; }
+
+    .tile {
+      position: relative; overflow: hidden; padding: 18px;
+      color: #fff; border-radius: 16px; box-shadow: 0 10px 24px rgba(15,40,70,.18);
+    }
+    .tile b { display: block; font-size: clamp(2rem, 8vw, 2.7rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; text-shadow: 0 2px 8px rgba(0,0,0,.18); }
+    .tile span { font-weight: 600; opacity: .92; }
+    .tile::after {
+      content: ""; position: absolute; right: -26px; bottom: -26px;
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(255,255,255,.16); transition: transform .4s ease;
+    }
+    .tile:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 18px 36px rgba(15,40,70,.28); }
+    .tile:hover::after { transform: scale(1.4); }
+    .tile.teal   { background: linear-gradient(135deg, #1a9488, #0b4a47); }
+    .tile.indigo { background: linear-gradient(135deg, #5b5fd6, #2a2d86); }
+    .tile.amber  { background: linear-gradient(135deg, #f5bd3a, #c47f0a); }
+    .tile.plum   { background: linear-gradient(135deg, #b05fc9, #5b2a78); }
+
+    .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+
+    .panel {
+      padding: 18px; margin-bottom: 16px; text-align: center;
+      background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--accent);
+      border-radius: 14px; box-shadow: 0 6px 22px rgba(15,40,70,.07);
+    }
+    .panel:nth-child(3n+2) { border-top-color: var(--indigo); }
+    .panel:nth-child(3n)   { border-top-color: var(--gold); }
+    .panel:hover, .chapter-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(15,40,70,.16); }
+    .panel h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 800; }
+    .tile[data-go], .bar-row[data-chapter] { cursor: pointer; }
+    .chart-box { max-width: 460px; margin: 0 auto; }
+
+    .bar-row { display: grid; grid-template-columns: minmax(90px, 140px) 1fr 40px; gap: 10px; align-items: center; margin: 8px 0; padding: 2px 6px; font-size: .92rem; border-radius: 8px; text-align: left; }
+    .bar-row:hover { background: var(--bg); }
+    .bar-row:hover i { filter: brightness(1.15) saturate(1.2); }
+    .bar-row i { display: block; height: 14px; border-radius: 99px; transition: width .4s; }
+    .bar-row em { font-style: normal; font-weight: 600; text-align: right; }
+
+    .donut { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
+    .ring { position: relative; flex: none; width: 128px; height: 128px; border-radius: 50%; box-shadow: 0 6px 16px rgba(15,40,70,.18); }
+    .ring::after { content: ""; position: absolute; inset: 26px; background: var(--surface); border-radius: 50%; }
+    .donut:hover .ring { transform: rotate(14deg) scale(1.05); }
+    .legend { text-align: left; }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 3px 8px; font-size: .92rem; border-radius: 8px; }
+    .legend-row:hover { background: var(--bg); transform: translateX(3px); }
+    .legend-row i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+    .legend-row b { margin-left: auto; padding-left: 14px; }
+
+    .years { display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 170px; }
+    .year-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; flex: 1; max-width: 56px; height: 100%; gap: 3px; font-size: .8rem; color: var(--muted); }
+    .year-col b { font-size: .85rem; color: var(--text); }
+    .year-col i { display: block; width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(#5b5fd6, #14756f); }
+    .year-col:hover i { filter: brightness(1.15); transform: scaleY(1.04); transform-origin: bottom; }
+    .year-col:hover b { color: var(--accent); }
+
+    .chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; }
+    .chapter-card { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-top: 7px solid; border-radius: 14px; box-shadow: 0 6px 22px rgba(15,40,70,.07); }
+    .chapter-card h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .chapter-card .sub { margin: 0 0 10px; color: var(--muted); }
+    .chapter-card ul { margin: 0 0 14px; padding: 0; list-style: none; }
+    .chapter-card li { display: flex; justify-content: space-between; padding: 5px 0; font-size: .92rem; border-bottom: 1px solid var(--line); transition: padding .2s ease, background .2s ease; }
+    .chapter-card li:last-child { border-bottom: 0; }
+    .chapter-card li:hover { padding-left: 8px; background: var(--bg); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .toolbar input, .toolbar select { width: auto; }
+    .toolbar input[type="search"] { flex: 1; min-width: 160px; }
+    #adminPass { width: 160px; }
+
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,40,70,.07); }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: .85rem; font-weight: 600; color: var(--muted); background: linear-gradient(var(--surface), var(--bg)); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(20,117,111,.10); box-shadow: inset 5px 0 0 var(--accent); }
+    tbody tr:hover .avatar { transform: scale(1.12); }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+
+    .who { display: flex; align-items: center; gap: 10px; }
+    .avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; font-size: .75rem; font-weight: 800; color: #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+
+    .pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); }
+    .pagination div { display: flex; gap: 8px; }
+
+    .overlay {
+      position: fixed; inset: 0; z-index: 5; display: none; overflow: auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: rgba(5,12,30,.6);
+    }
+    .overlay.open { display: flex; }
+    .modal { width: 100%; max-width: 760px; margin: auto; padding: clamp(14px, 4vw, 22px); background: var(--surface); border-radius: 16px; }
+    .modal header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .modal h2 { margin: 0; font-size: 1.4rem; font-weight: 800; }
+    .modal h3 { margin: 20px 0 10px; padding-bottom: 4px; font-size: .95rem; font-weight: 800; color: var(--accent); border-bottom: 2px solid var(--gold); }
+    .modal .sub { color: var(--muted); }
+
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+    .fields.view div { font-size: .95rem; }
+    .fields.view div:hover { color: var(--accent); }
+    .fields.view small { display: block; font-size: .8rem; color: var(--muted); }
+    .form-step .fields { margin-top: 14px; }
+    .steps { display: flex; gap: 6px; margin: 12px 0 4px; padding-bottom: 4px; overflow-x: auto; }
+    .step { display: flex; align-items: center; gap: 6px; padding: 6px 12px; white-space: nowrap; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 99px; }
+    .step span { display: grid; place-items: center; width: 20px; height: 20px; font-size: .75rem; font-weight: 800; color: var(--text); background: var(--bg); border-radius: 50%; }
+    .step:hover { border-color: var(--accent); color: var(--text); }
+    .step.active { color: var(--gold-text); background: var(--gold); border-color: var(--gold); }
+    .step.active span { color: var(--gold-text); background: rgba(255,255,255,.55); }
+    .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 9;
+      padding: 10px 18px; color: var(--bg); background: var(--text); border-radius: 6px;
+      transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      main { padding: 16px 12px 40px; }
+      .top-inner { padding: 0 12px; }
+      .brand { gap: 12px; padding: 12px 0 8px; }
+      .brand p { font-size: .8rem; }
+      .tab { padding: 10px 14px; flex: 1; }
+      .toolbar > * { flex: 1 1 140px; }
+      .toolbar input[type="search"] { flex-basis: 100%; }
+      #adminPass { width: auto; }
+      .years { height: 150px; }
+
+      /* table becomes cards */
+      .table-wrap { background: none; border: 0; box-shadow: none; overflow: visible; }
+      table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tbody tr { margin-bottom: 10px; padding: 6px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 14px rgba(15,40,70,.06); }
+      tbody tr:hover { box-shadow: inset 5px 0 0 var(--accent); }
+      td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 14px; border-bottom: 0; text-align: right; }
+      td::before { content: attr(data-label); flex: none; font-size: .8rem; font-weight: 600; color: var(--muted); }
+      td.name-cell { display: block; padding: 8px 14px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--line); }
+      td.name-cell::before { content: none; }
+      td.empty { display: block; text-align: center; }
+      td.empty::before { content: none; }
+      .overlay { padding-left: 8px; padding-right: 8px; }
+    }
+    @media (max-width: 520px) {
+      .bar-row { grid-template-columns: 90px 1fr 32px; gap: 8px; }
+      .theme-btn { width: 38px; height: 38px; }
+      .donut { gap: 14px; }
+      .form-actions .btn { flex: 1 1 auto; }
+    }
+    @media (max-width: 360px) {
+      .tiles { grid-template-columns: 1fr 1fr; }
+      .tile { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <img class="logo" id="logo" alt="CMCYF Union logo">
+        <div>
+          <h1>United Church of Christ in the Philippines</h1>
+          <p>Central Mindanao Christian Youth Fellowship Union · Membership</p>
+        </div>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" aria-selected="true"  data-tab="dashboard">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="chapters">Chapters</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="members">Members</button>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+
+    <section id="tab-dashboard">
+      <div class="tiles">
+        <div class="tile teal" data-go="members"><b id="statMembers">0</b><span>registered members</span></div>
+        <div class="tile indigo" data-go="chapters"><b id="statChapters">0</b><span>chapters</span></div>
+        <div class="tile amber" data-go="chapters"><b id="statChurches">0</b><span>local churches</span></div>
+        <div class="tile plum" data-go="members"><b id="statYouth">0</b><span>aged 18 and below</span></div>
+      </div>
+      <div class="panels">
+        <div class="panel"><h2>Members per chapter</h2><div class="chart-box" id="chartChapters"></div></div>
+        <div class="panel"><h2>Gender</h2><div class="chart-box donut" id="chartGender"></div></div>
+        <div class="panel"><h2>Type of membership</h2><div class="chart-box donut" id="chartMembership"></div></div>
+        <div class="panel"><h2>Age groups</h2><div class="chart-box" id="chartAge"></div></div>
+        <div class="panel"><h2>Members who joined per year</h2><div class="chart-box years" id="chartYears"></div></div>
+        <div class="panel"><h2>Largest local churches</h2><div class="chart-box" id="chartChurches"></div></div>
+      </div>
+    </section>
+
+    <section id="tab-chapters" hidden>
+      <div class="chapter-grid" id="chapterGrid"></div>
+    </section>
+
+    <section id="tab-members" hidden>
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Search by name…" aria-label="Search members">
+        <select id="filterChapter" aria-label="Filter by chapter"></select>
+        <select id="filterChurch" aria-label="Filter by local church"></select>
+
+        <input type="password" id="adminPass" placeholder="Admin password" aria-label="Admin password">
+        <button class="btn outline" id="adminBtn" type="button">Admin login</button>
+        <button class="btn" id="addBtn" type="button" hidden>+ Add member</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Member</th><th>Age</th><th>Gender</th><th>Chapter</th><th>Local church</th><th>Membership</th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pageInfo"></span>
+        <div>
+          <button class="btn outline" id="prevBtn" type="button">Previous</button>
+          <button class="btn outline" id="nextBtn" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="profileOverlay">
+    <div class="modal" id="profileBox" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="overlay" id="formOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Add member">
+      <header>
+        <h2>New member</h2>
+        <button class="btn outline" id="closeFormBtn" type="button">Close</button>
+      </header>
+      <form id="memberForm" novalidate>
+        <div id="formFields"></div>
+        <div class="form-actions">
+          <button class="btn outline" id="cancelFormBtn" type="button">Cancel</button>
+          <button class="btn outline" id="backFormBtn" type="button">Back</button>
+          <button class="btn" id="nextFormBtn" type="button">Next</button>
+          <button class="btn" id="saveFormBtn" type="submit" hidden>Save member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+
+    const CHAPTERS = [
+      { name: "Milnalli",         color: "#1f4e9c", churches: ["Initao", "Libertad", "Lugait", "Lunosan", "Manticao", "Naawan"] },
+      { name: "Magkkasssalutame", color: "#b3402a", churches: ["Anakan", "Gingoog", "Kandiis", "Katipunan", "Lunao", "Magsaysay", "Medina", "Samay", "San Isidro", "San Juan", "Talisay"] },
+      { name: "Oro Hilltops",     color: "#2a8a5a", churches: ["Balulang", "Bonbon", "City Church", "Macanhan", "Macasandig", "Xavier Heights"] },
+      { name: "Grace",            color: "#7a4fb0", churches: ["Balingasag", "Camiguin", "Salay", "Saray", "Talisayan"] },
+      { name: "Galficer",         color: "#b87a0a", churches: ["Barra", "Bulua", "El Salvador", "Iponan", "Laguindingan", "Lanao", "Monay", "Opol"] },
+      { name: "CFC",              color: "#0e7c86", churches: ["Bugo", "Claveria", "Gusa", "Lapasan", "Lingating", "Patpat", "Tagoloan", "Villanueva"] }
+    ];
+
+    const PAGE_SIZE = 20;
+
+    const ADMIN_PASSWORD = "cyf-admin";
+
+    const OPTIONS = {
+      civilStatus:    ["Single", "Married", "Widowed", "Separated"],
+      gender:         ["Female", "Male"],
+      bloodType:      ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"],
+      education:      ["Elementary", "High school", "Senior high school", "College", "College graduate", "Vocational", "Post-graduate"],
+      employed:       ["Yes", "No"],
+      membershipType: ["Regular", "Affiliate"]
+    };
+
+    const FORM_SECTIONS = [
+      { title: "Personal information", fields: [
+        { key: "name",          label: "Full name",      type: "text", required: true },
+        { key: "birthday",      label: "Birthday",       type: "date", required: true },
+        { key: "age",           label: "Age",            type: "age" },
+        { key: "civilStatus",   label: "Civil status",   type: "select", options: OPTIONS.civilStatus, required: true },
+        { key: "gender",        label: "Gender",         type: "select", options: OPTIONS.gender, required: true },
+        { key: "bloodType",     label: "Blood type",     type: "select", options: OPTIONS.bloodType },
+        { key: "address",       label: "Home address",   type: "text", required: true },
+        { key: "nationality",   label: "Nationality",    type: "text", defaultValue: "Filipino" },
+        { key: "phone",         label: "Contact number", type: "tel", maxlength: 13, inputmode: "numeric" }
+      ]},
+      { title: "Family background", fields: [
+        { key: "fatherName", label: "Father's name",       type: "text" },
+        { key: "fatherAge",  label: "Father's age",        type: "number", min: 15, max: 100 },
+        { key: "fatherJob",  label: "Father's occupation", type: "text" },
+        { key: "motherName", label: "Mother's name",       type: "text" },
+        { key: "motherAge",  label: "Mother's age",        type: "number", min: 15, max: 100 },
+        { key: "motherJob",  label: "Mother's occupation", type: "text" }
+      ]},
+      { title: "Education and work", fields: [
+        { key: "education", label: "Educational attainment", type: "select", options: OPTIONS.education },
+        { key: "employed",  label: "Currently employed",     type: "select", options: OPTIONS.employed },
+        { key: "work",      label: "Nature of work",         type: "text" }
+      ]},
+      { title: "Church information", fields: [
+        { key: "chapter",        label: "Chapter",                   type: "chapter", required: true },
+        { key: "church",         label: "Local church",              type: "church", required: true },
+        { key: "churchAddress",  label: "Church address",            type: "text" },
+        { key: "conference",     label: "Conference",                type: "text" },
+        { key: "jurisdiction",   label: "Jurisdiction",              type: "text" },
+        { key: "involvement",    label: "Church involvement",        type: "text" },
+        { key: "year",           label: "Year",                      type: "number", defaultValue: "2026", min: 2000, max: 2100, required: true },
+        { key: "membershipType", label: "Type of membership",        type: "select", options: OPTIONS.membershipType, required: true },
+        { key: "communicantClass", label: "Date of communicant class", type: "text" },
+        { key: "cyfOrientation", label: "Date of CYF orientation",   type: "text" },
+        { key: "minister",       label: "Church minister",           type: "text", required: true }
+      ]}
+    ];
+
+    const MEMBERS = [
+      {"id": 1, "name": "Postero, Fiona Mari Remulado", "birthday": "2009-11-16", "civilStatus": "Single", "gender": "Female", "bloodType": "O", "address": "Villa Nena Phase 1, Balulang, CDO", "nationality": "Filipino", "phone": "09537397830", "fatherName": "France Marc Postero", "fatherAge": "41", "fatherJob": "OFW", "motherName": "Mariefe R. Postero", "motherAge": "46", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 2, "name": "Rasonado, Ashley Gwyneth Cagbay", "birthday": "2011-03-10", "civilStatus": "Single", "gender": "Female", "address": "Upper Balulang, CDO", "nationality": "Filipino", "phone": "09530443645", "fatherName": "Bonifacio Rasonado", "fatherAge": "35", "fatherJob": "Food handler", "motherName": "Viodeliza Rasonado", "motherAge": "37", "motherJob": "Food handler", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 3, "name": "Cagbay, Maria Breanne Kelsey Villegas", "birthday": "2011-06-14", "civilStatus": "Single", "gender": "Female", "address": "Valencia, Poblacion", "nationality": "Filipino", "fatherName": "Bergorie Cagbay", "fatherAge": "42", "fatherJob": "Military", "motherName": "Kathy Villegas", "motherAge": "38", "motherJob": "Food handler", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 4, "name": "Rasonado, Anton Gayn Cagbay", "birthday": "2012-11-16", "civilStatus": "Single", "gender": "Male", "address": "Upper Balulang, CDO", "nationality": "Filipino", "phone": "09530443645", "fatherName": "Bonifacio Rasonado", "fatherAge": "35", "fatherJob": "Food handler", "motherName": "Viodeliza Rasonado", "motherAge": "37", "motherJob": "Food handler", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 5, "name": "Rasonado, Althea Gwyneth Cagbay", "birthday": "2009-06-18", "civilStatus": "Single", "gender": "Female", "address": "Upper Balulang, CDO", "nationality": "Filipino", "phone": "09530443645", "fatherName": "Bonifacio Rasonado", "fatherAge": "35", "fatherJob": "Food handler", "motherName": "Viodeliza Rasonado", "motherAge": "37", "motherJob": "Food handler", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 6, "name": "Rasonado, Alliza Gwyneth Cagbay", "birthday": "2015-08-20", "civilStatus": "Single", "gender": "Female", "address": "Upper Balulang, CDO", "nationality": "Filipino", "phone": "09530443645", "fatherName": "Bonifacio Rasonado", "fatherAge": "35", "fatherJob": "Food handler", "motherName": "Viodeliza Rasonado", "motherAge": "37", "motherJob": "Food handler", "education": "Elementary", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 7, "name": "Dalogdog, Princess Neekyla Cagbay", "birthday": "2009-04-07", "civilStatus": "Single", "gender": "Female", "address": "Phase 1 Villa Flora Cugman, CDO", "nationality": "Filipino", "phone": "09106968772", "fatherName": "Alvin A. Dalogdog", "fatherAge": "40", "fatherJob": "Business manager", "motherName": "Carin Joy C. Dalogdog", "motherAge": "34", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 8, "name": "Dalogdog, Precious Kaye Cagbay", "birthday": "2015-02-08", "civilStatus": "Single", "gender": "Female", "address": "Phase 1 Villa Flora Cugman, CDO", "nationality": "Filipino", "phone": "09106968772", "fatherName": "Alvin A. Dalogdog", "fatherAge": "40", "fatherJob": "Business manager", "motherName": "Carin Joy C. Dalogdog", "motherAge": "34", "motherJob": "Housewife", "education": "Elementary", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 9, "name": "Moreno, Gelzan Oscar Ursos", "birthday": "2003-02-08", "civilStatus": "Single", "gender": "Male", "address": "Sinandigan, Ubay, Bohol", "nationality": "Filipino", "phone": "09352961202", "fatherName": "Goecernio Moreno", "fatherAge": "45", "fatherJob": "Technician", "motherName": "Eona U. Moreno", "motherAge": "45", "motherJob": "Laundry staff", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 10, "name": "Yarol, Angelu Llenas", "birthday": "2008-12-08", "civilStatus": "Single", "gender": "Male", "address": "Lower Calacapan", "nationality": "Filipino", "phone": "09539177325", "fatherName": "Danny Yatol", "fatherAge": "40", "motherName": "Marilou O. Llenas", "motherAge": "45", "education": "High school", "employed": "No", "chapter": 2, "church": 0, "churchAddress": "Balulang Ilaya, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Bernadette S. Curan"},
+      {"id": 11, "name": "Dimasohid, Jeffrey Lahoy", "birthday": "2002-05-10", "civilStatus": "Single", "gender": "Male", "bloodType": "B+", "address": "San Jose, Upper Nazareth, CDO", "nationality": "Filipino", "phone": "09651087573", "fatherName": "Ivanhoe G. Dimasohid", "fatherAge": "Deceased", "fatherJob": "Deceased", "motherName": "Alicia R. Lahoy", "motherAge": "60", "motherJob": "Housewife", "education": "College", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "CYF President", "year": "2024 - 2026", "membershipType": "Regular", "communicantClass": "2014", "cyfOrientation": "2014", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 12, "name": "de Pedro, Samantha Hinosolango", "birthday": "2013-11-05", "civilStatus": "Single", "gender": "Female", "address": "Ramiroville 2, Biasong Macasandig", "nationality": "Filipino", "phone": "09934435672", "fatherName": "Lincoln Mark A. de Pedro", "fatherAge": "40", "fatherJob": "Self - employed", "motherName": "Elsa May de Pedro", "motherAge": "47", "motherJob": "Govt. worker", "education": "Elementary", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "communicantClass": "2025", "cyfOrientation": "2035", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 13, "name": "Hinosolango, Pitch Ramos", "birthday": "2010-12-01", "civilStatus": "Single", "gender": "Female", "address": "Camaman-an, Bolonsori, Lomboy Sts. CDO", "nationality": "Filipino", "fatherName": "Lloyd Hinosolango", "fatherJob": "Artist", "motherName": "Jo-Ann R. Hinosolango", "motherJob": "Teacher", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "communicantClass": "2024", "cyfOrientation": "2024", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 14, "name": "de Pedro, Andrea Karyll Hinosolango", "birthday": "2012-01-07", "civilStatus": "Single", "gender": "Female", "address": "Ramiroville 2, Biasong Macasandig", "nationality": "Filipino", "phone": "09934435672", "fatherName": "Lincoln Mark A. de Pedro", "fatherAge": "40", "fatherJob": "Self - employed", "motherName": "Elsa May de Pedro", "motherAge": "47", "motherJob": "Govt. worker", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "communicantClass": "2024", "cyfOrientation": "2024", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 15, "name": "Morin, Zian Kyle Miel", "birthday": "2010-03-20", "civilStatus": "Single", "gender": "Male", "address": "Wall St. Indahag, CDO", "nationality": "Filipino", "phone": "09366828254", "fatherName": "Robert M. Morin", "fatherAge": "45", "fatherJob": "Govt. employee", "motherName": "Laarni M. Morin", "motherAge": "43", "motherJob": "Pharmacist", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "CYF Vice president", "year": "2024 - 2026", "membershipType": "Regular", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 16, "name": "Miel, Christian Dave", "birthday": "2011-11-03", "civilStatus": "Single", "gender": "Male", "address": "Wall St. Indahag, CDO", "nationality": "Filipino", "motherName": "Kim Miel", "motherAge": "26", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 17, "name": "Remotigue, Stacey Anne Mero", "birthday": "2010-08-28", "civilStatus": "Single", "gender": "Female", "bloodType": "B+", "address": "Biasong, Macasandig, CDO", "nationality": "Filipino", "fatherName": "Nelson E. Remotigue", "fatherAge": "43", "fatherJob": "Govt. employee", "motherName": "Jo-Ann M. Remotigue", "motherAge": "42", "motherJob": "Govt. employee", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 18, "name": "de Pedro, Bea Nicole Hinosolango", "birthday": "2009-04-29", "civilStatus": "Single", "gender": "Female", "address": "Ramiroville 2, Biasong Macasandig", "nationality": "Filipino", "phone": "09934435672", "fatherName": "Lincoln Mark A. de Pedro", "fatherAge": "40", "fatherJob": "Self - employed", "motherName": "Elsa May de Pedro", "motherAge": "47", "motherJob": "Govt. worker", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "CYF Auditor", "year": "2024 - 2026", "membershipType": "Regular", "communicantClass": "2021", "cyfOrientation": "2021", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 19, "name": "de Pedro, Andrea Kylla Hinosolango", "birthday": "2012-01-07", "civilStatus": "Single", "gender": "Female", "address": "Ramiroville 2, Biasong Macasandig", "nationality": "Filipino", "phone": "09934435672", "fatherName": "Lincoln Mark A. de Pedro", "fatherAge": "40", "fatherJob": "Self - employed", "motherName": "Elsa May de Pedro", "motherAge": "47", "motherJob": "Govt. worker", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "year": "2025", "membershipType": "Regular", "communicantClass": "2024", "cyfOrientation": "2024", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 20, "name": "Hinosolango, Hue Ramos", "birthday": "2009-10-03", "civilStatus": "Single", "gender": "Female", "address": "Camaman-an, Bolonsori, Lomboy Sts. CDO", "nationality": "Filipino", "phone": "09536142737", "fatherName": "Lloyd Hinosolango", "fatherJob": "Artist", "motherName": "Jo-Ann R. Hinosolango", "motherJob": "Teacher", "education": "High school", "employed": "No", "chapter": 2, "church": 4, "churchAddress": "Agripina Z. Ramino Sts., Ramiroville 2, Biasong Macasandig, CDO", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "CYF PIO", "year": "2024 - 2026", "membershipType": "Regular", "communicantClass": "2024", "cyfOrientation": "2024", "minister": "Rev. Rufiniano Cabada"},
+      {"id": 21, "name": "Redondo, Jade L.", "birthday": "2005-09-17", "civilStatus": "Single", "gender": "Female", "address": "Zone 12-C uzlai,Landfill, Uppercarmen,CDOC", "nationality": "Filipino", "phone": "09925389389", "fatherName": "Jemar Redondo", "fatherAge": "48", "fatherJob": "Security Guard", "motherName": "Gerlyn L. Redondo", "motherAge": "38", "motherJob": "OFW", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "PRESIDENT", "year": "2025-2026", "membershipType": "Regular", "communicantClass": "2019", "cyfOrientation": "2019", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 22, "name": "Petalver, Cikytria Joy A.", "birthday": "2009-10-27", "civilStatus": "Single", "gender": "Female", "address": "Westfield Homes,Iponan,CDO", "nationality": "Filipino", "phone": "09162136170", "fatherName": "Ricky F. Petalver", "fatherAge": "53", "fatherJob": "Shuttle Supervisor", "motherName": "Arjoy A. Petalver", "motherAge": "49", "motherJob": "Teacher", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 23, "name": "Ganaban, Abegail R.", "birthday": "2010-03-10", "civilStatus": "Single", "gender": "Female", "address": "Zone 10, Purok 1 Zayas, Carmen,CDO", "nationality": "Filipino", "phone": "09352579715", "fatherName": "Ruben C. Ganaban", "fatherJob": "Church Keeper", "motherName": "Elena R. Ganaban", "motherAge": "53", "motherJob": "House Keeping", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 24, "name": "Arazo, Steven Carl B.", "birthday": "2012-11-11", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09539110534", "fatherName": "June Steven Arazo", "fatherAge": "34", "fatherJob": "Supervisor", "motherName": "Carina B. Arazo", "motherAge": "34", "motherJob": "House Wife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "communicantClass": "2026", "cyfOrientation": "2025", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 25, "name": "Rañises, King Cyrus S.", "birthday": "2007-06-05", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09651036034", "fatherName": "Martin Rañises", "fatherAge": "44", "motherName": "Flordeliza Rañises", "motherAge": "43", "motherJob": "House Wife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "CYF PIO", "year": "2025-2026", "membershipType": "Regular", "communicantClass": "2026", "cyfOrientation": "2025", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 26, "name": "Lopez, Albbie G.", "birthday": "2011-10-11", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "fatherName": "Albert Conrad L. Lopez II", "fatherAge": "38", "motherName": "Maybelle G. Lopez", "motherAge": "37", "motherJob": "HR", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 27, "name": "Dejoras, John Royd B.", "birthday": "2009-02-27", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09368205708", "fatherName": "Ronald Dejoras", "fatherJob": "Vendor", "motherName": "Jonalyn Dejoras", "motherJob": "Vendor", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 28, "name": "Calustre, Jessy Mae E.", "birthday": "2009-07-25", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09650368628", "fatherName": "Johnny O. Calustre", "fatherAge": "57", "fatherJob": "Sikad Driver", "motherName": "Rowena E. Calustre", "motherAge": "52", "motherJob": "Laundry staff", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Affiliate", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 29, "name": "Lopez, Abbie G.", "birthday": "2013-08-09", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09171652504", "fatherName": "Albert Conrad L. Lopez II", "fatherAge": "38", "motherName": "Maybelle G. Lopez", "motherAge": "37", "motherJob": "HR", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 30, "name": "Pabulaya, Aleah Iree A.", "birthday": "2014-06-10", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09756774117", "fatherName": "Alfrede Pabulaya", "fatherAge": "36", "fatherJob": "Foreman", "motherName": "Irene Pabulaya", "motherAge": "41", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 31, "name": "Caindoy, Dennise Rylle A.", "birthday": "2011-06-12", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09659836589", "fatherName": "Marlon Caindoy", "fatherAge": "47", "fatherJob": "Driver", "motherName": "Arlene Caindoy", "motherAge": "42", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 32, "name": "Caindoy, Drezzyrain A.", "birthday": "2013-02-20", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09756774189", "fatherName": "Marlon Caindoy", "fatherAge": "47", "fatherJob": "Driver", "motherName": "Arlene Caindoy", "motherAge": "42", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 33, "name": "Caindoy, Dezyrille Khaye A.", "birthday": "2009-12-24", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09678413811", "fatherName": "Marlon Caindoy", "fatherAge": "47", "fatherJob": "Driver", "motherName": "Arlene Caindoy", "motherAge": "42", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 34, "name": "Alamis, Clifford Jay B.", "birthday": "2009-06-27", "civilStatus": "Single", "gender": "Male", "bloodType": "O", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09364749624", "fatherName": "Paciano Alamis", "fatherAge": "56", "fatherJob": "Grab Driver", "motherName": "Nory Alamis", "motherAge": "57", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 35, "name": "Jianoran, Yhumie Abbygail A.", "birthday": "2013-09-15", "civilStatus": "Single", "gender": "Female", "bloodType": "O", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09659688681", "fatherName": "Nielve Jianoran", "fatherAge": "32", "fatherJob": "Grab Driver", "motherName": "Almie Rose Jianoran", "motherAge": "30", "motherJob": "Housewife", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 36, "name": "Dela Torre, Rendely M.", "birthday": "2010-04-04", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09977613548", "fatherName": "Reynato Dela Torre", "fatherAge": "46", "fatherJob": "Construction Worker", "motherName": "Madelyn Dela Torre", "motherAge": "46", "motherJob": "Vendor", "education": "High school", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Affiliate", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 37, "name": "Salintao, Rendel Rey L.", "birthday": "2005-06-02", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09707131227", "motherName": "Rosevilla M. Labor", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Auditor", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 38, "name": "Escabusa, John Milke R.", "birthday": "2008-01-25", "civilStatus": "Single", "gender": "Male", "bloodType": "O", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09065055112", "fatherName": "Alberto Escabusa", "fatherAge": "55", "fatherJob": "Master Cutter", "motherName": "Sarah Escabusa", "motherAge": "50", "motherJob": "Tailor", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Choir Coordinator", "year": "2025-2026", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 39, "name": "Rebuta, Justine Edward B.", "birthday": "2005-08-31", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09556531802", "fatherName": "Rodrigo Rebuta", "fatherJob": "Farmer", "motherName": "Virginia Rebuta", "motherJob": "Mini Business", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 40, "name": "Daque, Jhon Rod D.", "birthday": "2008-01-09", "civilStatus": "Single", "gender": "Male", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09368917013", "fatherName": "Rolando Daque", "fatherAge": "44", "fatherJob": "Farmer", "motherName": "Joan Daque", "motherAge": "39", "motherJob": "OFW", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 41, "name": "Madjos, Khristine S.", "birthday": "2006-06-07", "civilStatus": "Single", "gender": "Female", "bloodType": "O", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09633803571", "fatherName": "Johnrey Madjos", "fatherAge": "40", "fatherJob": "Marshall", "motherName": "Zenaida Madjos", "motherAge": "45", "motherJob": "Bakery Cashier", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Secretary", "year": "2025-2026", "membershipType": "Affiliate", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 42, "name": "Fuentes, Shella Mae", "birthday": "2006-01-16", "civilStatus": "Single", "gender": "Female", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09707129190", "fatherName": "Salis T. Madrigal", "fatherAge": "55", "fatherJob": "Welder", "motherName": "Agnes F. Madrigal", "motherAge": "44", "motherJob": "Housewife", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Affiliate", "minister": "Ptr. Dante Acain Jr."},
+      {"id": 43, "name": "Alamis, Cleven Jake B.", "birthday": "2007-10-14", "civilStatus": "Single", "gender": "Male", "bloodType": "O", "address": "Macanhan, Carmen, CDOC", "nationality": "Filipino", "phone": "09061011541", "fatherName": "Paciano Alamis", "fatherAge": "56", "fatherJob": "Grab Driver", "motherName": "Nory Alamis", "motherAge": "57", "motherJob": "Housewife", "education": "College", "employed": "No", "chapter": 2, "church": 3, "churchAddress": "Ramiroville 1, Macanhan, Carmen, CDOC", "conference": "CMAC", "jurisdiction": "NWMJ", "involvement": "Member", "membershipType": "Regular", "communicantClass": "2019", "cyfOrientation": "2019", "minister": "Ptr. Dante Acain Jr."}
+    ];
+
+    let currentPage = 0;
+    let nextId = MEMBERS.length + 1;
+    let isAdmin = false;
+    let isDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+
+    const $ = (id) => document.getElementById(id);
+
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : text;
+      return div.innerHTML;
+    }
+
+    function initials(fullName) {
+      const [surname = "", given = ""] = fullName.split(",");
+      return ((surname.trim()[0] || "") + (given.trim()[0] || "")).toUpperCase();
+    }
+
+    function calcAge(birthday) {
+      if (!birthday) return "";
+      const birth = new Date(birthday);
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const hadBirthdayThisYear = today >= new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+      return hadBirthdayThisYear ? age : age - 1;
+    }
+
+    function chapterName(member)  { return CHAPTERS[member.chapter].name; }
+    function churchName(member)   { return CHAPTERS[member.chapter].churches[member.church]; }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function optionsHtml(list, firstLabel) {
+      const first = firstLabel ? `<option value="">${firstLabel}</option>` : "";
+      return first + list.map((item, i) => `<option value="${i}">${escapeHtml(item)}</option>`).join("");
+    }
+
+    function countMembers(rule) { return MEMBERS.filter(rule).length; }
+
+    function renderBars(container, rows) {
+      const max = Math.max(...rows.map((r) => r.value), 1);
+      container.innerHTML = rows.map((row) => `
+        <div class="bar-row"${row.chapter !== undefined ? ` data-chapter="${row.chapter}"` : ""}${row.church !== undefined ? ` data-church="${row.church}"` : ""}>
+          <span>${escapeHtml(row.label)}</span>
+          <div><i style="width:${(row.value / max) * 100}%; background:${row.color}"></i></div>
+          <em>${row.value}</em>
+        </div>`).join("");
+    }
+
+    function renderDonut(container, rows) {
+      rows = rows.filter((r) => r.value > 0);
+      const total = rows.reduce((sum, r) => sum + r.value, 0) || 1;
+      let running = 0;
+      const slices = rows.map((r) => {
+        const start = (running / total) * 100;
+        running += r.value;
+        return `${r.color} ${start}% ${(running / total) * 100}%`;
+      }).join(", ");
+
+      container.innerHTML = `
+        <div class="ring" style="background: conic-gradient(${slices})"></div>
+        <div class="legend">
+          ${rows.map((r) => `
+            <div class="legend-row">
+              <i style="background:${r.color}"></i>${escapeHtml(r.label)}
+              <b>${r.value} (${Math.round((r.value / total) * 100)}%)</b>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    function renderYearChart(container) {
+      const perYear = {};
+      MEMBERS.forEach((m) => {
+        const year = parseInt(m.year);
+        if (year) perYear[year] = (perYear[year] || 0) + 1;
+      });
+      const years = Object.keys(perYear).sort();
+      const max = Math.max(...years.map((y) => perYear[y]), 1);
+      container.innerHTML = years.map((y) => `
+        <div class="year-col">
+          <b>${perYear[y]}</b>
+          <i style="height:${(perYear[y] / max) * 100}%"></i>${y}
+        </div>`).join("");
+    }
+
+    function renderDashboard() {
+      $("statMembers").textContent  = MEMBERS.length.toLocaleString();
+      $("statChapters").textContent = CHAPTERS.length;
+      $("statChurches").textContent = CHAPTERS.reduce((sum, c) => sum + c.churches.length, 0);
+      $("statYouth").textContent    = countMembers((m) => calcAge(m.birthday) <= 18);
+
+      renderBars($("chartChapters"), CHAPTERS.map((c, i) => ({
+        label: c.name, value: countMembers((m) => m.chapter === i), color: c.color, chapter: i
+      })));
+
+      renderDonut($("chartGender"), [
+        { label: "Female", value: countMembers((m) => m.gender === "Female"), color: "#e05a9c" },
+        { label: "Male",   value: countMembers((m) => m.gender === "Male"),   color: "#14756f" },
+        { label: "Not set", value: countMembers((m) => !m.gender),            color: "#9aa3b2" }
+      ]);
+
+      const typeCounts = {};
+      MEMBERS.forEach((m) => {
+        const type = m.membershipType || "Not set";
+        typeCounts[type] = (typeCounts[type] || 0) + 1;
+      });
+      const typeColors = ["#e8a91f", "#5b5fd6", "#14756f", "#9aa3b2"];
+      renderDonut($("chartMembership"), Object.keys(typeCounts).map((type, i) => ({
+        label: type, value: typeCounts[type], color: typeColors[i % typeColors.length]
+      })));
+
+      const ageGroups = [
+        { label: "Under 15", min: 0,  max: 14 },
+        { label: "15–17",    min: 15, max: 17 },
+        { label: "18–23",    min: 18, max: 23 },
+        { label: "24 and up", min: 24, max: 99 }
+      ];
+      renderBars($("chartAge"), ageGroups.map((g) => ({
+        label: g.label,
+        value: countMembers((m) => { const a = calcAge(m.birthday); return a >= g.min && a <= g.max; }),
+        color: "var(--accent)"
+      })).filter((row) => row.value > 0));
+
+      renderYearChart($("chartYears"));
+
+      const churchRows = [];
+      CHAPTERS.forEach((chapter, ci) => {
+        chapter.churches.forEach((church, ki) => {
+          churchRows.push({
+            label: `${church} · ${chapter.name}`,
+            value: countMembers((m) => m.chapter === ci && m.church === ki),
+            color: chapter.color,
+            chapter: ci,
+            church: ki
+          });
+        });
+      });
+      renderBars($("chartChurches"), churchRows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value).slice(0, 7));
+    }
+
+    function renderChapterCards() {
+      $("chapterGrid").innerHTML = CHAPTERS.map((chapter, ci) => `
+        <div class="chapter-card" style="border-top-color:${chapter.color}">
+          <h3>${escapeHtml(chapter.name)}</h3>
+          <p class="sub">${countMembers((m) => m.chapter === ci)} members · ${chapter.churches.length} local churches</p>
+          <ul>
+            ${chapter.churches.map((church, ki) => `
+              <li><span>${escapeHtml(church)}</span><b>${countMembers((m) => m.chapter === ci && m.church === ki)}</b></li>`).join("")}
+          </ul>
+          <button class="btn outline" data-chapter="${ci}">View members</button>
+        </div>`).join("");
+    }
+
+    function getFilteredMembers() {
+      const search  = $("searchInput").value.trim().toLowerCase();
+      const chapter = $("filterChapter").value;
+      const church  = $("filterChurch").value;
+      return MEMBERS.filter((m) =>
+        (!search || m.name.toLowerCase().includes(search)) &&
+        (chapter === "" || m.chapter == chapter) &&
+        (church === ""  || m.church == church)
+      );
+    }
+
+    function renderTable() {
+      const results = getFilteredMembers();
+      const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+      if (currentPage >= totalPages) currentPage = totalPages - 1;
+      const visible = results.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+
+      $("tableBody").innerHTML = visible.length
+        ? visible.map((m) => `
+            <tr data-id="${m.id}">
+              <td class="name-cell"><div class="who">
+                <span class="avatar" style="background:${CHAPTERS[m.chapter].color}">${escapeHtml(initials(m.name))}</span>
+                ${escapeHtml(m.name)}
+              </div></td>
+              <td data-label="Age">${calcAge(m.birthday)}</td>
+              <td data-label="Gender">${escapeHtml(m.gender)}</td>
+              <td data-label="Chapter">${escapeHtml(chapterName(m))}</td>
+              <td data-label="Local church">${escapeHtml(churchName(m))}</td>
+              <td data-label="Membership">${escapeHtml(m.membershipType)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="6" class="empty">No members match. Change the search or filters.</td></tr>`;
+
+      $("pageInfo").textContent = results.length
+        ? `Showing ${currentPage * PAGE_SIZE + 1}–${currentPage * PAGE_SIZE + visible.length} of ${results.length}`
+        : "0 members";
+      $("prevBtn").disabled = currentPage === 0;
+      $("nextBtn").disabled = currentPage >= totalPages - 1;
+    }
+
+    function updateChurchFilter() {
+      const chapter = $("filterChapter").value;
+      $("filterChurch").innerHTML = chapter === ""
+        ? `<option value="">All local churches</option>`
+        : optionsHtml(CHAPTERS[chapter].churches, "All local churches");
+    }
+
+    function goToMembers(chapter, church) {
+      $("filterChapter").value = chapter === undefined ? "" : chapter;
+      updateChurchFilter();
+      $("filterChurch").value = church === undefined ? "" : church;
+      currentPage = 0;
+      renderTable();
+      showTab("members");
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderChapterCards();
+      renderTable();
+    }
+
+    function openProfile(id) {
+      const m = MEMBERS.find((member) => member.id == id);
+      if (!m) return;
+
+      let html = `
+        <header>
+          <div><h2>${escapeHtml(m.name)}</h2>
+          <span class="sub">${escapeHtml(chapterName(m))} · ${escapeHtml(churchName(m))}</span></div>
+          <button class="btn outline" id="closeProfileBtn">Close</button>
+        </header>`;
+
+      FORM_SECTIONS.forEach((section) => {
+        html += `<h3>${section.title}</h3><div class="fields view">`;
+        section.fields.forEach((field) => {
+          let value = m[field.key];
+          if (field.key === "age")     value = calcAge(m.birthday);
+          if (field.key === "chapter") value = chapterName(m);
+          if (field.key === "church")  value = churchName(m);
+          html += `<div><small>${field.label}</small>${value ? escapeHtml(value) : "—"}</div>`;
+        });
+        html += `</div>`;
+      });
+
+      $("profileBox").innerHTML = html;
+      $("profileOverlay").classList.add("open");
+      $("closeProfileBtn").focus();
+    }
+
+    let formStep = 0;
+
+    function buildForm() {
+      const stepNav = `
+        <div class="steps">
+          ${FORM_SECTIONS.map((s, i) => `
+            <button type="button" class="step" data-fstep="${i}"><span>${i + 1}</span>${s.title}</button>`).join("")}
+        </div>`;
+
+      const sections = FORM_SECTIONS.map((section, si) => `
+        <div class="form-step" data-section="${si}" hidden>
+          <div class="fields">
+            ${section.fields.map((f) => {
+              const id = "field-" + f.key;
+              let input;
+              if (f.type === "select") {
+                input = `<select id="${id}" ${f.required ? "required" : ""}><option value="">Select</option>${f.options.map((o) => `<option>${o}</option>`).join("")}</select>`;
+              } else if (f.type === "chapter") {
+                input = `<select id="${id}" required>${optionsHtml(CHAPTERS.map((c) => c.name))}</select>`;
+              } else if (f.type === "church") {
+                input = `<select id="${id}" required></select>`;
+              } else if (f.type === "age") {
+                input = `<input id="${id}" readonly placeholder="Auto from birthday">`;
+              } else {
+                input = `<input id="${id}" type="${f.type}" value="${f.defaultValue || ""}" ${f.required ? "required" : ""} ${f.maxlength ? `maxlength="${f.maxlength}"` : ""} ${f.inputmode ? `inputmode="${f.inputmode}"` : ""} ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""} autocomplete="off">`;
+              }
+              return `<label>${f.label}${f.required ? " *" : ""}${input}</label>`;
+            }).join("")}
+          </div>
+        </div>`).join("");
+
+      $("formFields").innerHTML = stepNav + sections;
+
+      const fillChurches = () => {
+        $("field-church").innerHTML = optionsHtml(CHAPTERS[$("field-chapter").value].churches);
+      };
+      $("field-chapter").addEventListener("change", fillChurches);
+      fillChurches();
+
+      $("field-birthday").max = new Date().toISOString().slice(0, 10);
+
+      $("field-birthday").addEventListener("input", () => {
+        $("field-age").value = calcAge($("field-birthday").value);
+      });
+
+      showFormStep(0);
+    }
+
+    function showFormStep(step) {
+      formStep = Math.max(0, Math.min(FORM_SECTIONS.length - 1, step));
+      document.querySelectorAll("#formFields .form-step").forEach((el, i) => { el.hidden = i !== formStep; });
+      document.querySelectorAll("#formFields .step").forEach((el, i) => el.classList.toggle("active", i === formStep));
+      const isLast = formStep === FORM_SECTIONS.length - 1;
+      $("backFormBtn").disabled = formStep === 0;
+      $("nextFormBtn").hidden = isLast;
+      $("saveFormBtn").hidden = !isLast;
+    }
+
+    const NAME_PATTERN = /^[A-Za-zÀ-ÿ.' \-]+,\s*[A-Za-zÀ-ÿ.' \-]+$/;
+
+    function fieldError(f, el) {
+      const value = el.value.trim();
+      if (f.required && !value) return `${f.label} is required.`;
+      if (!value) return "";
+
+      if (f.key === "name" && !NAME_PATTERN.test(value)) {
+        return "Enter the name as Surname, Given name (example: Dela Cruz, Juan A.).";
+      }
+
+      if (f.key === "birthday") {
+        const age = calcAge(value);
+        if (isNaN(age) || new Date(value) > new Date()) return "Birthday cannot be in the future.";
+        if (age > 100) return "Please enter a valid birthday.";
+        const name = $("field-name").value.trim().toLowerCase();
+        if (name && MEMBERS.some((m) => m.name.trim().toLowerCase() === name && m.birthday === value)) {
+          return "This member is already registered (same name and birthday).";
+        }
+      }
+
+      if (f.key === "phone" && !/^09\d{9}$/.test(value.replace(/[\s-]/g, ""))) {
+        return "Enter an 11-digit mobile number starting with 09 (example: 09123456789).";
+      }
+
+      if (f.type === "number") {
+        const n = Number(value);
+        if (!Number.isInteger(n) || n < f.min || n > f.max) {
+          return `${f.label} must be a whole number from ${f.min} to ${f.max}.`;
+        }
+      }
+      return "";
+    }
+
+    function validateSection(si) {
+      for (const f of FORM_SECTIONS[si].fields) {
+        if (f.type === "age") continue;
+        const el = $("field-" + f.key);
+        el.setCustomValidity("");
+        const message = fieldError(f, el);
+        if (message) {
+          showFormStep(si);
+          el.setCustomValidity(message);
+          el.reportValidity();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function currentStepIsValid() {
+      return validateSection(formStep);
+    }
+
+    function saveMember(event) {
+      event.preventDefault();
+      if (!isAdmin) return;
+
+      if (formStep < FORM_SECTIONS.length - 1) {
+        if (currentStepIsValid()) showFormStep(formStep + 1);
+        return;
+      }
+
+      for (let si = 0; si < FORM_SECTIONS.length; si++) {
+        if (!validateSection(si)) return;
+      }
+
+      const member = { id: nextId++ };
+      FORM_SECTIONS.forEach((section) => {
+        section.fields.forEach((f) => {
+          if (f.type === "age") return;
+          let value = $("field-" + f.key).value.trim();
+          if (f.key === "phone") value = value.replace(/[\s-]/g, "");
+          member[f.key] = (f.type === "chapter" || f.type === "church") ? Number(value) : value;
+        });
+      });
+      MEMBERS.push(member);
+      closeForm();
+      renderAll();
+      showToast("Member saved");
+    }
+
+    function closeForm() { $("formOverlay").classList.remove("open"); }
+    function closeProfile() { $("profileOverlay").classList.remove("open"); }
+
+    function showTab(name) {
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.setAttribute("aria-selected", tab.dataset.tab === name);
+      });
+      ["dashboard", "chapters", "members"].forEach((t) => {
+        $("tab-" + t).hidden = t !== name;
+      });
+    }
+
+    function setTheme(dark) {
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      $("themeBtn").innerHTML = dark ? ICON_SUN : ICON_MOON;
+      $("themeBtn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      $("themeBtn").title = dark ? "Light mode" : "Dark mode";
+    }
+
+    function tryAdminLogin() {
+      if ($("adminPass").value === ADMIN_PASSWORD) {
+        isAdmin = true;
+        $("addBtn").hidden = false;
+        $("adminPass").hidden = true;
+        $("adminBtn").hidden = true;
+        showToast("Admin mode enabled");
+      } else {
+        showToast("Incorrect password");
+        $("adminPass").value = "";
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => showTab(tab.dataset.tab));
+    });
+
+    $("themeBtn").addEventListener("click", () => { isDark = !isDark; setTheme(isDark); });
+
+    $("adminBtn").addEventListener("click", tryAdminLogin);
+    $("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryAdminLogin(); });
+
+    $("searchInput").addEventListener("input", () => { currentPage = 0; renderTable(); });
+    $("filterChapter").addEventListener("change", () => { currentPage = 0; updateChurchFilter(); renderTable(); });
+    $("filterChurch").addEventListener("change", () => { currentPage = 0; renderTable(); });
+    $("prevBtn").addEventListener("click", () => { currentPage--; renderTable(); });
+    $("nextBtn").addEventListener("click", () => { currentPage++; renderTable(); });
+
+    $("tableBody").addEventListener("click", (e) => {
+      const row = e.target.closest("tr[data-id]");
+      if (row) openProfile(row.dataset.id);
+    });
+
+    $("tab-dashboard").addEventListener("click", (e) => {
+      const bar = e.target.closest(".bar-row[data-chapter]");
+      if (bar) {
+        const church = bar.dataset.church;
+        goToMembers(bar.dataset.chapter, church === undefined ? undefined : church);
+        return;
+      }
+      const tile = e.target.closest(".tile[data-go]");
+      if (!tile) return;
+      if (tile.dataset.go === "members") goToMembers();
+      else showTab("chapters");
+    });
+
+    $("chapterGrid").addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-chapter]");
+      if (!button) return;
+      $("filterChapter").value = button.dataset.chapter;
+      updateChurchFilter();
+      currentPage = 0;
+      renderTable();
+      showTab("members");
+    });
+
+    $("addBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
+      buildForm();
+      $("formOverlay").classList.add("open");
+      $("field-name").focus();
+    });
+    $("memberForm").addEventListener("submit", saveMember);
+    $("nextFormBtn").addEventListener("click", () => { if (currentStepIsValid()) showFormStep(formStep + 1); });
+    $("backFormBtn").addEventListener("click", () => showFormStep(formStep - 1));
+    $("formFields").addEventListener("input", (e) => {
+      if (e.target.setCustomValidity) e.target.setCustomValidity("");
+    });
+    $("formFields").addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-fstep]");
+      if (pill) showFormStep(Number(pill.dataset.fstep));
+    });
+    $("closeFormBtn").addEventListener("click", closeForm);
+    $("cancelFormBtn").addEventListener("click", closeForm);
+
+    $("profileOverlay").addEventListener("click", (e) => {
+      if (e.target === $("profileOverlay") || e.target.id === "closeProfileBtn") closeProfile();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeForm(); closeProfile(); }
+    });
+
+    $("filterChapter").innerHTML = optionsHtml(CHAPTERS.map((c) => c.name), "All chapters");
+    updateChurchFilter();
+    setTheme(isDark);
+    renderAll();
+
+    $("logo").src = "data:image/png;base64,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";
+  </script>
+</body>
+</html>
