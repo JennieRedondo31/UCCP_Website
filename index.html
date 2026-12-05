@@ -199,7 +199,7 @@
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .toolbar input, .toolbar select { width: auto; }
     .toolbar input[type="search"] { flex: 1; min-width: 160px; }
-    #adminPass { width: 160px; }
+    #adminPass, #campAdminPass { width: 160px; }
 
     .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,40,70,.07); }
     table { width: 100%; min-width: 700px; border-collapse: collapse; }
@@ -214,6 +214,15 @@
     th[data-sort]::after { content: " \2195"; opacity: .35; }
     th.sorted-asc::after { content: " \25B2"; opacity: 1; color: var(--accent); }
     th.sorted-desc::after { content: " \25BC"; opacity: 1; color: var(--accent); }
+    .pill { display: inline-block; padding: 3px 12px; font: inherit; font-size: .82rem; font-weight: 600; white-space: nowrap; border: 0; border-radius: 99px; cursor: default; }
+    .pill.yes { color: #0b6b4a; background: rgba(32,170,110,.18); }
+    .pill.no  { color: #b3402a; background: rgba(224,90,60,.16); }
+    :root[data-theme="dark"] .pill.yes { color: #6ee7b7; }
+    :root[data-theme="dark"] .pill.no  { color: #ffa08a; }
+    button.pill { cursor: pointer; }
+    button.pill:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(15,40,70,.25); }
+    #campBody tr { cursor: default; }
+    .note { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
     .empty { padding: 28px; text-align: center; color: var(--muted); }
 
     .who { display: flex; align-items: center; gap: 10px; }
@@ -262,7 +271,7 @@
       .tab { padding: 10px 14px; flex: 1; }
       .toolbar > * { flex: 1 1 140px; }
       .toolbar input[type="search"] { flex-basis: 100%; }
-      #adminPass { width: auto; }
+      #adminPass, #campAdminPass { width: auto; }
       .years { height: 150px; }
 
       /* table becomes cards */
@@ -311,6 +320,7 @@
         <button class="tab" role="tab" aria-selected="true"  data-tab="dashboard">Overview</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="chapters">Chapters</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="members">Members</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="camp">Summer Camp</button>
       </nav>
     </div>
   </div>
@@ -365,6 +375,48 @@
         </div>
       </div>
     </section>
+
+    <section id="tab-camp" hidden>
+      <div class="tiles">
+        <div class="tile teal"><b id="campTotal">0</b><span>members</span></div>
+        <div class="tile indigo"><b id="campRegistered">0</b><span>registered</span></div>
+        <div class="tile amber"><b id="campPaid">0</b><span>paid</span></div>
+        <div class="tile plum"><b id="campUnpaid">0</b><span>not paid</span></div>
+      </div>
+      <p class="note" id="campNote"></p>
+      <div class="toolbar">
+        <input type="search" id="campSearch" placeholder="Search by name…" aria-label="Search camp members">
+        <select id="campChapter" aria-label="Filter by chapter"></select>
+        <select id="campChurch" aria-label="Filter by local church"></select>
+        <select id="campReg" aria-label="Filter by registration">
+          <option value="">All registration</option>
+          <option value="yes">Registered</option>
+          <option value="no">Not registered</option>
+        </select>
+        <select id="campPay" aria-label="Filter by payment">
+          <option value="">All payment</option>
+          <option value="yes">Paid</option>
+          <option value="no">Not paid</option>
+        </select>
+        <input type="password" id="campAdminPass" placeholder="Admin password" aria-label="Admin password">
+        <button class="btn outline" id="campAdminBtn" type="button">Admin login</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Member</th><th>Chapter</th><th>Local church</th><th>Registration</th><th>Payment</th></tr>
+          </thead>
+          <tbody id="campBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="campPageInfo"></span>
+        <div>
+          <button class="btn outline" id="campPrev" type="button">Previous</button>
+          <button class="btn outline" id="campNext" type="button">Next</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="overlay" id="profileOverlay">
@@ -409,10 +461,11 @@
     const OPTIONS = {
       civilStatus:    ["Single", "Married", "Widowed", "Separated"],
       gender:         ["Female", "Male"],
-      bloodType:      ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"],
+      bloodType:      ["O", "A", "A+", "A-", "B", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"],
       education:      ["Elementary", "High school", "Senior high school", "College", "College graduate", "Vocational", "Post-graduate"],
       employed:       ["Yes", "No"],
-      membershipType: ["Regular", "Affiliate", "Honorary", "Associate"]
+      membershipType: ["Regular", "Affiliate", "Honorary", "Associate"],
+      involvement:    ["President", "Vice President", "Secretary", "Treasurer", "Auditor", "PIO", "Social Media", "Member"]
     };
 
     const FORM_SECTIONS = [
@@ -446,7 +499,7 @@
         { key: "churchAddress",  label: "Church address",            type: "text" },
         { key: "conference",     label: "Conference",                type: "text", defaultValue: "CMAC" },
         { key: "jurisdiction",   label: "Jurisdiction",              type: "text", defaultValue: "NWMJ" },
-        { key: "involvement",    label: "Church involvement",        type: "text" },
+        { key: "involvement",    label: "Church involvement",        type: "select", options: OPTIONS.involvement, defaultValue: "Member" },
         { key: "year",           label: "Year",                      type: "number", defaultValue: "2026", min: 2000, max: 2100, required: true },
         { key: "membershipType", label: "Type of membership",        type: "select", options: OPTIONS.membershipType, required: true },
         { key: "communicantClass", label: "Date of communicant class", type: "text" },
@@ -747,10 +800,79 @@
       showTab("members");
     }
 
+    const CAMP_KEY = "cmcyf-summer-camp-v1";
+    let campState = {};
+    try { campState = JSON.parse(localStorage.getItem(CAMP_KEY)) || {}; } catch (e) { campState = {}; }
+    let campPage = 0;
+
+    function campOf(m) { return campState[m.id] || { registered: false, paid: false }; }
+    function saveCamp() { try { localStorage.setItem(CAMP_KEY, JSON.stringify(campState)); } catch (e) {} }
+
+    function pillHtml(m, field, yesLabel, noLabel) {
+      const on = campOf(m)[field];
+      const cls = on ? "yes" : "no";
+      const label = on ? yesLabel : noLabel;
+      return isAdmin
+        ? `<button type="button" class="pill ${cls}" data-camp="${field}" data-id="${m.id}" title="Click to change">${label}</button>`
+        : `<span class="pill ${cls}">${label}</span>`;
+    }
+
+    function renderCamp() {
+      const all = MEMBERS;
+      const registered = all.filter((m) => campOf(m).registered).length;
+      const paid = all.filter((m) => campOf(m).paid).length;
+      $("campTotal").textContent = all.length;
+      $("campRegistered").textContent = registered;
+      $("campPaid").textContent = paid;
+      $("campUnpaid").textContent = all.length - paid;
+      $("campNote").textContent = isAdmin
+        ? "Click a status to change it."
+        : "Admin login is needed to change a status.";
+
+      const search = $("campSearch").value.trim().toLowerCase();
+      const chapter = $("campChapter").value;
+      const church = $("campChurch").value;
+      const reg = $("campReg").value;
+      const pay = $("campPay").value;
+      const results = all.filter((m) => {
+        const c = campOf(m);
+        return (!search || m.name.toLowerCase().includes(search)) &&
+          (chapter === "" || m.chapter == chapter) &&
+          (church === "" || m.church == church) &&
+          (reg === "" || (reg === "yes") === c.registered) &&
+          (pay === "" || (pay === "yes") === c.paid);
+      }).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+
+      const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+      if (campPage >= totalPages) campPage = totalPages - 1;
+      const visible = results.slice(campPage * PAGE_SIZE, (campPage + 1) * PAGE_SIZE);
+
+      $("campBody").innerHTML = visible.length
+        ? visible.map((m) => `
+            <tr>
+              <td class="name-cell"><div class="who">
+                <span class="avatar" style="background:${CHAPTERS[m.chapter].color}">${escapeHtml(initials(m.name))}</span>
+                ${escapeHtml(m.name)}
+              </div></td>
+              <td data-label="Chapter">${escapeHtml(chapterName(m))}</td>
+              <td data-label="Local church">${escapeHtml(churchName(m))}</td>
+              <td data-label="Registration">${pillHtml(m, "registered", "Registered", "Not registered")}</td>
+              <td data-label="Payment">${pillHtml(m, "paid", "Paid", "Not paid")}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" class="empty">No members match. Change the search or filters.</td></tr>`;
+
+      $("campPageInfo").textContent = results.length
+        ? `Showing ${campPage * PAGE_SIZE + 1}–${campPage * PAGE_SIZE + visible.length} of ${results.length}`
+        : "0 members";
+      $("campPrev").disabled = campPage === 0;
+      $("campNext").disabled = campPage >= totalPages - 1;
+    }
+
     function renderAll() {
       renderDashboard();
       renderChapterCards();
       renderTable();
+      renderCamp();
     }
 
     function openProfile(id) {
@@ -797,7 +919,7 @@
               const id = "field-" + f.key;
               let input;
               if (f.type === "select") {
-                input = `<select id="${id}" ${f.required ? "required" : ""}><option value="">Select</option>${f.options.map((o) => `<option>${o}</option>`).join("")}</select>`;
+                input = `<select id="${id}" ${f.required ? "required" : ""}><option value="">Select</option>${f.options.map((o) => `<option${o === f.defaultValue ? " selected" : ""}>${o}</option>`).join("")}</select>`;
               } else if (f.type === "chapter") {
                 input = `<select id="${id}" required>${optionsHtml(CHAPTERS.map((c) => c.name))}</select>`;
               } else if (f.type === "church") {
@@ -928,7 +1050,7 @@
       document.querySelectorAll(".tab").forEach((tab) => {
         tab.setAttribute("aria-selected", tab.dataset.tab === name);
       });
-      ["dashboard", "chapters", "members"].forEach((t) => {
+      ["dashboard", "chapters", "members", "camp"].forEach((t) => {
         $("tab-" + t).hidden = t !== name;
       });
     }
@@ -940,16 +1062,16 @@
       $("themeBtn").title = dark ? "Light mode" : "Dark mode";
     }
 
-    function tryAdminLogin() {
-      if ($("adminPass").value === ADMIN_PASSWORD) {
+    function tryAdminLogin(input) {
+      if (input.value === ADMIN_PASSWORD) {
         isAdmin = true;
         $("addBtn").hidden = false;
-        $("adminPass").hidden = true;
-        $("adminBtn").hidden = true;
+        ["adminPass", "adminBtn", "campAdminPass", "campAdminBtn"].forEach((id) => { $(id).hidden = true; });
+        renderCamp();
         showToast("Admin mode enabled");
       } else {
         showToast("Incorrect password");
-        $("adminPass").value = "";
+        input.value = "";
       }
     }
 
@@ -959,8 +1081,10 @@
 
     $("themeBtn").addEventListener("click", () => { isDark = !isDark; setTheme(isDark); });
 
-    $("adminBtn").addEventListener("click", tryAdminLogin);
-    $("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryAdminLogin(); });
+    $("adminBtn").addEventListener("click", () => tryAdminLogin($("adminPass")));
+    $("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryAdminLogin($("adminPass")); });
+    $("campAdminBtn").addEventListener("click", () => tryAdminLogin($("campAdminPass")));
+    $("campAdminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryAdminLogin($("campAdminPass")); });
 
     $("searchInput").addEventListener("input", () => { currentPage = 0; renderTable(); });
     $("filterChapter").addEventListener("change", () => { currentPage = 0; updateChurchFilter(); renderTable(); });
@@ -978,6 +1102,29 @@
       sortDir = (sortKey === th.dataset.sort) ? -sortDir : 1;
       sortKey = th.dataset.sort;
       currentPage = 0; renderTable();
+    });
+    $("campChapter").innerHTML = optionsHtml(CHAPTERS.map((c) => c.name), "All chapters");
+    function updateCampChurch() {
+      const chapter = $("campChapter").value;
+      $("campChurch").innerHTML = chapter === ""
+        ? `<option value="">All local churches</option>`
+        : optionsHtml(CHAPTERS[chapter].churches, "All local churches");
+    }
+    updateCampChurch();
+    $("campChapter").addEventListener("change", updateCampChurch);
+    ["campSearch", "campChapter", "campChurch", "campReg", "campPay"].forEach((id) => {
+      $(id).addEventListener(id === "campSearch" ? "input" : "change", () => { campPage = 0; renderCamp(); });
+    });
+    $("campPrev").addEventListener("click", () => { campPage--; renderCamp(); });
+    $("campNext").addEventListener("click", () => { campPage++; renderCamp(); });
+    $("campBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-camp]");
+      if (!btn || !isAdmin) return;
+      const id = btn.dataset.id;
+      const current = campState[id] || { registered: false, paid: false };
+      campState[id] = { ...current, [btn.dataset.camp]: !current[btn.dataset.camp] };
+      saveCamp();
+      renderCamp();
     });
     $("prevBtn").addEventListener("click", () => { currentPage--; renderTable(); });
     $("nextBtn").addEventListener("click", () => { currentPage++; renderTable(); });
