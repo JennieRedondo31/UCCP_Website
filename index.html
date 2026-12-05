@@ -355,7 +355,7 @@
         <select id="filterChurch" aria-label="Filter by local church"></select>
         <select id="sortBy" aria-label="Sort members"></select>
 
-        <input type="password" id="adminPass" placeholder="Admin password" aria-label="Admin password">
+        <input type="password" id="adminPass" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Admin password" aria-label="Admin password">
         <button class="btn outline" id="adminBtn" type="button">Admin login</button>
         <button class="btn" id="addBtn" type="button" hidden>+ Add member</button>
       </div>
@@ -398,7 +398,7 @@
           <option value="yes">Paid</option>
           <option value="no">Not paid</option>
         </select>
-        <input type="password" id="campAdminPass" placeholder="Admin password" aria-label="Admin password">
+        <input type="password" id="campAdminPass" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Admin password" aria-label="Admin password">
         <button class="btn outline" id="campAdminBtn" type="button">Admin login</button>
       </div>
       <div class="table-wrap">
@@ -1095,7 +1095,7 @@
     }
 
     async function tryAdminLogin(input) {
-      const password = input.value;
+      const password = input.value.trim();
       let ok;
       if (USE_API) {
         showToast("Checking…");
