@@ -200,7 +200,19 @@
     .toolbar input, .toolbar select { width: auto; }
     .toolbar input[type="search"] { flex: 1; min-width: 160px; }
     #adminPass, #campAdminPass { width: 160px; }
-    #activitySelect { font-weight: 800; }
+    .activity-bar { display: flex; gap: 8px; margin-bottom: 18px; padding-bottom: 4px; overflow-x: auto; }
+    .activity-chip {
+      flex: none; padding: 9px 18px; cursor: pointer; white-space: nowrap;
+      font: inherit; font-weight: 600; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 99px;
+      transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .activity-chip:hover { color: var(--text); border-color: var(--accent); transform: translateY(-2px); }
+    .activity-chip[aria-selected="true"] {
+      font-weight: 800; color: var(--gold-text); background: var(--gold); border-color: var(--gold);
+      box-shadow: 0 3px 10px rgba(232,169,31,.35);
+    }
+    @media (max-width: 760px) { .activity-chip { padding: 8px 14px; font-size: .9rem; } }
 
     .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,40,70,.07); }
     table { width: 100%; min-width: 700px; border-collapse: collapse; }
@@ -378,9 +390,7 @@
     </section>
 
     <section id="tab-camp" hidden>
-      <div class="toolbar">
-        <select id="activitySelect" aria-label="Choose activity"></select>
-      </div>
+      <div class="activity-bar" id="activityBar" role="tablist" aria-label="Choose activity"></div>
       <div class="tiles">
         <div class="tile teal"><b id="campTotal">0</b><span>members</span></div>
         <div class="tile indigo"><b id="campRegistered">0</b><span>registered</span></div>
@@ -1167,10 +1177,17 @@
       currentPage = 0; renderTable();
     });
 
-    $("activitySelect").innerHTML = ACTIVITIES.map((a) => `<option value="${a.key}">${a.name}</option>`).join("");
-    $("activitySelect").addEventListener("change", () => {
-      currentActivity = $("activitySelect").value;
+    function renderActivityBar() {
+      $("activityBar").innerHTML = ACTIVITIES.map((a) =>
+        `<button type="button" class="activity-chip" role="tab" data-activity="${a.key}" aria-selected="${a.key === currentActivity}">${a.name}</button>`).join("");
+    }
+    renderActivityBar();
+    $("activityBar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".activity-chip");
+      if (!chip) return;
+      currentActivity = chip.dataset.activity;
       campPage = 0;
+      renderActivityBar();
       renderCamp();
     });
 
