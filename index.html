@@ -209,6 +209,11 @@
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: rgba(20,117,111,.10); box-shadow: inset 5px 0 0 var(--accent); }
     tbody tr:hover .avatar { transform: scale(1.12); }
+    th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+    th[data-sort]:hover { color: var(--accent); }
+    th[data-sort]::after { content: " \2195"; opacity: .35; }
+    th.sorted-asc::after { content: " \25B2"; opacity: 1; color: var(--accent); }
+    th.sorted-desc::after { content: " \25BC"; opacity: 1; color: var(--accent); }
     .empty { padding: 28px; text-align: center; color: var(--muted); }
 
     .who { display: flex; align-items: center; gap: 10px; }
@@ -297,8 +302,8 @@
       <div class="brand">
         <img class="logo" id="logo" alt="CMCYF Union logo">
         <div>
-          <h1>United Church of Christ in the Philippines</h1>
-          <p>Central Mindanao Christian Youth Fellowship Union · Membership</p>
+          <h1>Central Mindanao Christian Youth Fellowship Union</h1>
+          <p>United Church of Christ in the Philippines · Membership</p>
         </div>
         <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
       </div>
@@ -338,6 +343,7 @@
         <input type="search" id="searchInput" placeholder="Search by name…" aria-label="Search members">
         <select id="filterChapter" aria-label="Filter by chapter"></select>
         <select id="filterChurch" aria-label="Filter by local church"></select>
+        <select id="sortBy" aria-label="Sort members"></select>
 
         <input type="password" id="adminPass" placeholder="Admin password" aria-label="Admin password">
         <button class="btn outline" id="adminBtn" type="button">Admin login</button>
@@ -346,7 +352,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Member</th><th>Age</th><th>Gender</th><th>Chapter</th><th>Local church</th><th>Membership</th></tr>
+            <tr><th data-sort="name">Member</th><th data-sort="age">Age</th><th data-sort="gender">Gender</th><th data-sort="chapter">Chapter</th><th data-sort="church">Local church</th><th data-sort="membership">Membership</th></tr>
           </thead>
           <tbody id="tableBody"></tbody>
         </table>
@@ -657,18 +663,47 @@
         </div>`).join("");
     }
 
+    const SORTS = {
+      name:       { label: ["Name (A–Z)", "Name (Z–A)"],               get: (m) => m.name.toLowerCase() },
+      age:        { label: ["Age (youngest first)", "Age (oldest first)"], get: (m) => calcAge(m.birthday) },
+      gender:     { label: ["Gender (A–Z)", "Gender (Z–A)"],           get: (m) => (m.gender || "").toLowerCase() },
+      chapter:    { label: ["Chapter (A–Z)", "Chapter (Z–A)"],         get: (m) => chapterName(m).toLowerCase() },
+      church:     { label: ["Local church (A–Z)", "Local church (Z–A)"], get: (m) => churchName(m).toLowerCase() },
+      membership: { label: ["Membership (A–Z)", "Membership (Z–A)"],   get: (m) => (m.membershipType || "").toLowerCase() }
+    };
+    let sortKey = "name";
+    let sortDir = 1;
+
+    function sortMembers(list) {
+      const getter = SORTS[sortKey].get;
+      return list.slice().sort((a, b) => {
+        const x = getter(a), y = getter(b);
+        const result = typeof x === "number" ? x - y : x.localeCompare(y, undefined, { sensitivity: "base" });
+        return (result * sortDir) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      });
+    }
+
+    function syncSortUi() {
+      $("sortBy").value = `${sortKey}-${sortDir === 1 ? "asc" : "desc"}`;
+      document.querySelectorAll("th[data-sort]").forEach((th) => {
+        th.classList.toggle("sorted-asc", th.dataset.sort === sortKey && sortDir === 1);
+        th.classList.toggle("sorted-desc", th.dataset.sort === sortKey && sortDir === -1);
+      });
+    }
+
     function getFilteredMembers() {
       const search  = $("searchInput").value.trim().toLowerCase();
       const chapter = $("filterChapter").value;
       const church  = $("filterChurch").value;
-      return MEMBERS.filter((m) =>
+      return sortMembers(MEMBERS.filter((m) =>
         (!search || m.name.toLowerCase().includes(search)) &&
         (chapter === "" || m.chapter == chapter) &&
         (church === ""  || m.church == church)
-      );
+      ));
     }
 
     function renderTable() {
+      syncSortUi();
       const results = getFilteredMembers();
       const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
       if (currentPage >= totalPages) currentPage = totalPages - 1;
@@ -930,6 +965,20 @@
     $("searchInput").addEventListener("input", () => { currentPage = 0; renderTable(); });
     $("filterChapter").addEventListener("change", () => { currentPage = 0; updateChurchFilter(); renderTable(); });
     $("filterChurch").addEventListener("change", () => { currentPage = 0; renderTable(); });
+    $("sortBy").innerHTML = Object.keys(SORTS).map((k) =>
+      `<option value="${k}-asc">${SORTS[k].label[0]}</option><option value="${k}-desc">${SORTS[k].label[1]}</option>`).join("");
+    $("sortBy").addEventListener("change", () => {
+      const [key, dir] = $("sortBy").value.split("-");
+      sortKey = key; sortDir = dir === "asc" ? 1 : -1;
+      currentPage = 0; renderTable();
+    });
+    document.querySelector("thead").addEventListener("click", (e) => {
+      const th = e.target.closest("th[data-sort]");
+      if (!th) return;
+      sortDir = (sortKey === th.dataset.sort) ? -sortDir : 1;
+      sortKey = th.dataset.sort;
+      currentPage = 0; renderTable();
+    });
     $("prevBtn").addEventListener("click", () => { currentPage--; renderTable(); });
     $("nextBtn").addEventListener("click", () => { currentPage++; renderTable(); });
 
