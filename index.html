@@ -90,7 +90,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mu
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .toolbar input,.toolbar select{width:auto}
 .toolbar input[type="search"]{flex:1;min-width:160px}
-#adminPass,#campAdminPass{width:160px}
+#adminPass{width:160px}
 
 /* FIX: padding gives room for the hover lift + shadow so chips are not clipped by overflow */
 .activity-bar{display:flex;gap:8px;margin:-8px 0 10px;padding:8px 4px 12px;overflow-x:auto}
@@ -155,7 +155,7 @@ main{padding:16px 12px 40px}
 .tab{padding:10px 14px;flex:1}
 .toolbar>*{flex:1 1 140px}
 .toolbar input[type="search"]{flex-basis:100%}
-#adminPass,#campAdminPass{width:auto}
+#adminPass{width:auto}
 .years{height:150px}
 .table-wrap{background:none;border:0;box-shadow:none;overflow:visible}
 table,thead,tbody,tr,td{display:block;width:100%;min-width:0}
@@ -173,13 +173,13 @@ td.empty::before{content:none}
 @media (max-width:520px){.bar-row{grid-template-columns:90px 1fr 32px;gap:8px}.theme-btn{width:38px;height:38px}.donut{gap:14px}.form-actions .btn{flex:1 1 auto}}
 @media (max-width:360px){.tiles{grid-template-columns:1fr 1fr}.tile{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
-.top{position:sticky;top:calc(-1 * var(--brand-h,0px));z-index:4}
 .brand{gap:12px;padding:8px 0 4px}
 .brand h1{font-size:clamp(1.05rem,2.6vw,1.5rem)}
 .brand p{margin:0;font-size:.82rem}
 .logo{width:clamp(44px,10vw,60px)}
 .theme-btn{width:36px;height:36px}
 .tab{padding:8px 14px}
+#addBtn{margin-left:auto;flex:none}
 </style>
 </head>
 <body>
@@ -200,10 +200,9 @@ td.empty::before{content:none}
 <main>
 <section id="tab-dashboard">
   <div class="tiles">
-    <div class="tile teal" data-go="members"><b id="statMembers">0</b><span>registered members</span></div>
-    <div class="tile indigo" data-go="chapters"><b id="statChapters">0</b><span>chapters</span></div>
-    <div class="tile amber" data-go="chapters"><b id="statChurches">0</b><span>local churches</span></div>
-    <div class="tile plum" data-go="members"><b id="statYouth">0</b><span>aged 18 and below</span></div>
+    <div class="tile teal" data-go="members"><b id="statMembers">0</b><span>Registered Members</span></div>
+    <div class="tile indigo" data-go="chapters"><b id="statChapters">0</b><span>Chapters</span></div>
+    <div class="tile amber" data-go="chapters"><b id="statChurches">0</b><span>Local Churches</span></div>
   </div>
   <div class="panels">
     <div class="panel"><h2>Members per chapter</h2><div class="chart-box" id="chartChapters"></div></div>
@@ -256,8 +255,6 @@ td.empty::before{content:none}
       <select id="campChurch" aria-label="Filter by local church"></select>
       <select id="campReg" aria-label="Filter by registration"><option value="">All registration</option><option value="yes">Registered</option><option value="no">Not registered</option></select>
       <select id="campPay" aria-label="Filter by payment"><option value="">All payment</option><option value="yes">Paid</option><option value="no">Not paid</option></select>
-      <input type="password" id="campAdminPass" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Admin password" aria-label="Admin password">
-      <button class="btn outline" id="campAdminBtn" type="button">Admin login</button>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Member</th><th>Chapter</th><th>Local church</th><th>Registration</th><th>Payment</th></tr></thead>
@@ -301,9 +298,7 @@ const CHAPTERS = [
 ];
 const PAGE_SIZE = 20;
 const CAMP_API = "https://script.google.com/macros/s/AKfycbyZw1h2qK12E_Lm_jdG9L55LtIGoCiqSh2Hkwz8X166AhjK155qCXeXM2vzKiYRA1ZdJQ/exec";
-const USE_API = !!CAMP_API;
 const MEMBERS_API = CAMP_API;
-const ADMIN_PASSWORD = "";
 
 const ACTIVITIES = [
   { key: "summer-camp", name: "Summer Camp" },
@@ -410,7 +405,6 @@ function renderDashboard(){
   $("statMembers").textContent=MEMBERS.length.toLocaleString();
   $("statChapters").textContent=CHAPTERS.length;
   $("statChurches").textContent=CHAPTERS.reduce((s,c)=>s+c.churches.length,0);
-  $("statYouth").textContent=countMembers(m=>{const a=calcAge(m.birthday);return a!==""&&a<=18});
   renderBars($("chartChapters"),CHAPTERS.map((c,i)=>({label:c.name,value:countMembers(m=>m.chapter===i),color:c.color,chapter:i})));
   renderDonut($("chartGender"),[
     {label:"Female",value:countMembers(m=>m.gender==="Female"),color:"#e05a9c"},
@@ -493,33 +487,11 @@ function goToMembers(chapter,church){
 }
 
 /* ---------- Activities ---------- */
-const CAMP_KEY="cmcyf-activities-v1";
 let campState={};
-if(!USE_API){try{campState=JSON.parse(localStorage.getItem(CAMP_KEY))||{}}catch(e){campState={}}}
-let campPage=0,campLoaded=!USE_API,campLoadError=false,adminPassword="";
+let campPage=0,campLoadError=false,adminPassword="";
 
 async function campApi(payload){const res=await fetch(CAMP_API,{method:"POST",body:JSON.stringify(payload)});return res.json()}
-async function loadCamp(){
-  if(!USE_API)return;
-  try{
-    const res=await fetch(CAMP_API);const json=await res.json();
-    if(!json.ok)throw new Error(json.error||"load failed");
-    campState=json.data||{};campLoadError=false;
-  }catch(e){campLoadError=true}
-  campLoaded=true;renderCamp();
-}
-async function loadMembers(){
-  try{
-    const res=await fetch(MEMBERS_API).then(r=>r.json());
-    if(res.ok&&Array.isArray(res.members)){
-      res.members.forEach(m=>{if(!m||!m.name)return;const i=MEMBERS.findIndex(x=>x.id==m.id);if(i>=0)MEMBERS[i]={...MEMBERS[i],...m};else MEMBERS.push(m)});
-      renderAll();
-    }
-  }catch(e){}
-}
-function activityName(){const a=ACTIVITIES.find(x=>x.key===currentActivity);return a?a.name:""}
 function campOf(m){return((campState[currentActivity]||{})[m.id])||{registered:false,paid:false}}
-function saveCamp(){try{localStorage.setItem(CAMP_KEY,JSON.stringify(campState))}catch(e){}}
 function pillHtml(m,field,yesLabel,noLabel){
   const on=campOf(m)[field],cls=on?"yes":"no",label=on?yesLabel:noLabel;
   return isAdmin?`<button type="button" class="pill ${cls}" data-camp="${field}" data-id="${m.id}" title="Click to change">${label}</button>`:`<span class="pill ${cls}">${label}</span>`;
@@ -543,7 +515,7 @@ function renderCamp(){
   const search=$("campSearch").value.trim().toLowerCase(),chapter=$("campChapter").value,church=$("campChurch").value,reg=$("campReg").value,pay=$("campPay").value;
   const results=all.filter(m=>{
     const c=campOf(m);
-    return(!search||m.name.toLowerCase().includes(search))&&(chapter===""||m.chapter==chapter)&&(church===""||m.church==church)&&(reg===""||(reg==="yes")===c.registered)&&(pay===""||(pay==="yes")===c.paid);
+    return(!search||m.name.toLowerCase().includes(search))&&(chapter===""||m.chapter==chapter)&&typeOf(m)===church.slice(2)&&(reg===""||(reg==="yes")===c.registered)&&(pay===""||(pay==="yes")===c.paid);
   }).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
 
   const totalPages=Math.max(1,Math.ceil(results.length/PAGE_SIZE));
@@ -707,26 +679,11 @@ function setTheme(dark){
   $("themeBtn").setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
   $("themeBtn").title=dark?"Light mode":"Dark mode";
 }
-async function tryAdminLogin(input){
-  const password=input.value.trim();let ok;
-  if(USE_API){
-    showToast("Checking…");
-    try{ok=(await campApi({action:"login",password})).ok}catch(e){showToast("Cannot reach the server");return}
-  }else ok=ADMIN_PASSWORD!==""&&password===ADMIN_PASSWORD;
-  if(ok){
-    adminPassword=password;isAdmin=true;
-    $("addBtn").hidden=false;
-    ["adminPass","adminBtn","campAdminPass","campAdminBtn"].forEach(id=>{$(id).hidden=true});
-    renderCamp();showToast("Admin mode enabled");
-  }else{showToast("Incorrect password");input.value=""}
-}
 
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
 $("themeBtn").addEventListener("click",()=>{isDark=!isDark;setTheme(isDark)});
 $("adminBtn").addEventListener("click",()=>tryAdminLogin($("adminPass")));
 $("adminPass").addEventListener("keydown",e=>{if(e.key==="Enter")tryAdminLogin($("adminPass"))});
-$("campAdminBtn").addEventListener("click",()=>tryAdminLogin($("campAdminPass")));
-$("campAdminPass").addEventListener("keydown",e=>{if(e.key==="Enter")tryAdminLogin($("campAdminPass"))});
 
 $("searchInput").addEventListener("input",()=>{currentPage=0;renderTable()});
 $("filterChapter").addEventListener("change",()=>{currentPage=0;updateChurchFilter();renderTable()});
@@ -750,8 +707,11 @@ $("activityBar").addEventListener("click",e=>{
 
 $("campChapter").innerHTML=optionsHtml(CHAPTERS.map(c=>c.name),"All chapters");
 function updateCampChurch(){
-  const ch=$("campChapter").value;
-  $("campChurch").innerHTML=ch===""?`<option value="">All local churches</option>`:optionsHtml(CHAPTERS[ch].churches,"All local churches");
+  const old=$("campChurch").value;
+  $("campChurch").innerHTML=`<option value="t:l">All local churches</option>
+    <option value="t:o">All outreach</option>
+    <option value="t:w">All worshipping congregations</option>`;
+  $("campChurch").value=old||"t:l";
 }
 updateCampChurch();
 $("campChapter").addEventListener("change",updateCampChurch);
@@ -768,12 +728,10 @@ $("campBody").addEventListener("click",e=>{
   const next={...current,[btn.dataset.camp]:!current[btn.dataset.camp]};
   campState[act]=campState[act]||{};campState[act][id]=next;
   renderCamp();
-  if(USE_API){
-    const member=MEMBERS.find(m=>m.id==id);
+  const member=MEMBERS.find(m=>m.id==id);
     campApi({action:"set",password:adminPassword,activity:act,id:Number(id),name:member?member.name:"",registered:next.registered,paid:next.paid})
       .then(r=>{if(!r.ok)throw new Error(r.error)})
       .catch(()=>{campState[act][id]=current;renderCamp();showToast("Could not save. Try again.")});
-  }else saveCamp();
 });
 $("prevBtn").addEventListener("click",()=>{currentPage--;renderTable()});
 $("nextBtn").addEventListener("click",()=>{currentPage++;renderTable()});
@@ -803,7 +761,6 @@ $("filterChapter").innerHTML=optionsHtml(CHAPTERS.map(c=>c.name),"All chapters")
 updateChurchFilter();
 setTheme(isDark);
 renderAll();
-loadCamp();
 
 
 /* LOCK: members ra kung naay password */
@@ -811,11 +768,6 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .locked [data-tab="members"],.locked .chapter-card .btn,.locked #campContent .toolbar,
 .locked #campContent .table-wrap,.locked #campContent .pagination{display:none!important}</style>`);
 document.body.classList.add("locked");
-const lockBar=document.createElement("div");
-lockBar.className="toolbar";
-lockBar.append($("adminPass"),$("adminBtn"));
-document.querySelector("main").prepend(lockBar);
-$("adminBtn").textContent="Show members";
 const goOriginal=goToMembers;
 goToMembers=(c,k)=>isAdmin?goOriginal(c,k):showToast("Enter the password to see members");
 const campOriginal=renderCamp;
@@ -828,7 +780,7 @@ renderCamp=()=>{
   $("campPaid").textContent=paid;
   $("campUnpaid").textContent=MEMBERS.length-paid;
 };
-loadCamp=async()=>{
+let loadCamp=async()=>{
   try{
     const j=await (await fetch(CAMP_API)).json();
     if(!j.ok)throw 0;
@@ -836,9 +788,9 @@ loadCamp=async()=>{
     const y=new Date().getFullYear();
     if(!isAdmin&&j.stats)MEMBERS.splice(0,MEMBERS.length,...j.stats.map(r=>({...r,name:"",birthday:r.a===""?"":(y-r.a)+"-01-01"})));
   }catch(e){campLoadError=true;showToast("Cannot reach the server")}
-  campLoaded=true;renderAll();
+  renderAll();
 };
-tryAdminLogin=async input=>{
+let tryAdminLogin=async input=>{
   const password=input.value.trim();
   showToast("Checking…");
   let j;
@@ -847,7 +799,7 @@ tryAdminLogin=async input=>{
   adminPassword=password;isAdmin=true;input.value="";
   MEMBERS.splice(0,MEMBERS.length,...j.members);
   document.body.classList.remove("locked");
-  lockBar.hidden=true;$("addBtn").hidden=false;
+  $("addBtn").hidden=false;
   renderAll();showToast("Members unlocked");
 };
 loadCamp();
@@ -874,7 +826,7 @@ $("tab-camp").insertAdjacentHTML("beforeend",`<div class="post-wrap">
 
 const REACTS={like:"👍 Like",heart:"❤️ Heart",haha:"😂 Haha"};
 const POST_CACHE="cmcyf-posts";
-let reactCounts={},reactBusy=false,lastPosts="",sending=false,postsAdmin=false;
+let reactCounts={},lastPosts="",sending=false,postsAdmin=false;
 const myReact=id=>{try{return localStorage.getItem("react-"+id)||""}catch(e){return""}};
 const saveReact=(id,v)=>{try{localStorage.setItem("react-"+id,v)}catch(e){}};
 const imgHtml=src=>`<img class="post-img" src="${src}" alt="Post picture">`;
@@ -886,12 +838,6 @@ function paintReacts(){
     b.textContent=REACTS[k]+(n?" "+n:"");
     b.setAttribute("aria-pressed",myReact(id)===k);
   });
-}
-async function loadReacts(){
-  try{
-    const j=await campApi({action:"reactions"});
-    if(j.ok&&j.reactions){reactCounts=j.reactions;paintReacts()}
-  }catch(e){}
 }
 function renderPosts(posts){
   const sig=JSON.stringify([isAdmin,posts]);
@@ -1013,8 +959,6 @@ document.body.insertAdjacentHTML("beforeend",`<div class="overlay" id="loginBox"
 $("loginFields").append($("adminPass"),$("adminBtn"));
 $("adminPass").style.width="100%";
 $("adminBtn").textContent="Log in";
-lockBar.remove();
-["campAdminPass","campAdminBtn"].forEach(id=>$(id).style.display="none");
 
 $("lockIcon").onclick=()=>{
   if(isAdmin){if(confirm("Log out?"))location.reload();return}
@@ -1084,12 +1028,6 @@ $("sortBy").insertAdjacentHTML("afterend",`<select id="filterConsent" aria-label
 <option value="yes">With consent</option>
 <option value="no">No consent</option></select>`);
 
-const filterBeforeConsent=getFilteredMembers;
-getFilteredMembers=()=>{
-  const v=$("filterConsent").value,list=filterBeforeConsent();
-  if(!v)return list;
-  return list.filter(m=>isMinor(m)&&(m.consent==="With consent")===(v==="yes"));
-};
 $("filterConsent").addEventListener("change",()=>{currentPage=0;renderTable()});
 /* STICKY NAVBAR + ACTIVITIES + FOOTER */
 const FOOT_LOGO="./assets/footer-logo.jpg";
@@ -1110,17 +1048,15 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 document.querySelector("main").insertAdjacentHTML("afterend",`<footer class="site-foot">
 <div class="foot">
-<blockquote>“For I know the thoughts that I think toward you,” says the LORD, “thoughts of peace, and not of evil, to give you hope and a future.”<br><b>Jeremiah 29:11</b></blockquote>
+<blockquote>“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you, plans to give you hope and a future.”<br><b>Jeremiah 29:11</b></blockquote>
 <div class="foot-info">
 <p class="foot-brand"><img src="${FOOT_LOGO}" alt="CMCYF Union logo" onerror="this.remove()"><b>Central Mindanao Christian Youth Fellowship Union</b></p>
 <p>United Church of Christ in the Philippines</p>
-<p>Contact: <a href="mailto:cmcyfunion.gmail.com">cmcyfunion.gmail.com</a></p>
+<p>Contact: <a href="mailto:cmcyfunion@gmail.com">cmcyfunion@gmail.com</a></p>
 </div></div>
 <p class="foot-copy">© 2026 CMCYF Union, UCCP</p></footer>`);
 new ResizeObserver(()=>document.documentElement.style.setProperty("--top-h",document.querySelector(".top").offsetHeight+"px"))
   .observe(document.querySelector(".top"));
-const setBrandH=()=>document.documentElement.style.setProperty("--brand-h",document.querySelector(".brand").offsetHeight+"px");
-addEventListener("resize",setBrandH);addEventListener("load",setBrandH);setBrandH();
 /* LEGEND: klase sa simbahan */
 const TYPES={l:["Local church","#2a9d4a"],o:["Outreach","#0891b2"],w:["Worshipping congregation","#a8324a"]};
 const CHURCH_TYPE={
@@ -1178,6 +1114,46 @@ getFilteredMembers=()=>{
     (ct===""||(ct.startsWith("t:")?typeOf(m)===ct.slice(2):m.church==ct))&&
     (!v||(isMinor(m)&&(m.consent==="With consent")===(v==="yes")))));
 };
+/* OVERVIEW: sumala sa klase sa simbahan */
+$("statChurches").closest(".tile").insertAdjacentHTML("afterend",
+  `<div class="tile teal" data-go="chapters"><b id="statOutreach">0</b><span>Outreach</span></div>
+   <div class="tile indigo" data-go="chapters"><b id="statWorship">0</b><span>Worshipping congregations</span></div>`);
+
+const dashBeforeTypes=renderDashboard;
+renderDashboard=()=>{
+  dashBeforeTypes();
+  const all=CHAPTERS.flatMap((ch,ci)=>ch.churches.map((church,ki)=>(
+    {church,ch,ci,ki,type:(CHURCH_TYPE[ch.name]||{})[church]||"l"})));
+  const total=t=>all.filter(x=>x.type===t).length;
+  $("statChurches").textContent=total("l");
+  $("statOutreach").textContent=total("o");
+  $("statWorship").textContent=total("w");
+  renderBars($("chartChurches"),all.filter(x=>x.type==="l")
+    .map(x=>({label:`${x.church} · ${x.ch.name}`,value:countMembers(m=>m.chapter===x.ci&&m.church===x.ki),color:x.ch.color,chapter:x.ci,church:x.ki}))
+    .filter(r=>r.value>0).sort((a,b)=>b.value-a.value).slice(0,7));
+};
+/* MATA: tan-awon ang password */
+const eyeSvg=off=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off?'<path d="M4 4l16 16"/>':""}</svg>`;
+document.head.insertAdjacentHTML("beforeend",`<style>
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:46px}
+#adminPass::-ms-reveal{display:none}
+#eyeBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;color:var(--muted)}
+</style>`);
+const passWrap=document.createElement("div");
+passWrap.className="pass-wrap";
+$("adminPass").before(passWrap);
+passWrap.append($("adminPass"));
+passWrap.insertAdjacentHTML("beforeend",`<button type="button" id="eyeBtn"></button>`);
+const showPass=on=>{
+  $("adminPass").type=on?"text":"password";
+  $("eyeBtn").innerHTML=eyeSvg(on);
+  $("eyeBtn").setAttribute("aria-label",on?"Hide password":"Show password");
+};
+$("eyeBtn").onclick=()=>showPass($("adminPass").type==="password");
+$("loginClose").addEventListener("click",()=>showPass(false));
+showPass(false);
+renderDashboard();
 updateChurchFilter();
 renderTable();
 </script>
